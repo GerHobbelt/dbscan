@@ -16,12 +16,14 @@
 <url><loc>https://michael.hahsler.net/dbscan/reference/DBCV_datasets.html</loc></url>
 <url><loc>https://michael.hahsler.net/dbscan/reference/DS3.html</loc></url>
 <url><loc>https://michael.hahsler.net/dbscan/reference/NN.html</loc></url>
+<url><loc>https://michael.hahsler.net/dbscan/reference/clusterable_data.html</loc></url>
 <url><loc>https://michael.hahsler.net/dbscan/reference/comps.html</loc></url>
 <url><loc>https://michael.hahsler.net/dbscan/reference/dbcv.html</loc></url>
 <url><loc>https://michael.hahsler.net/dbscan/reference/dbscan-package.html</loc></url>
 <url><loc>https://michael.hahsler.net/dbscan/reference/dbscan.html</loc></url>
 <url><loc>https://michael.hahsler.net/dbscan/reference/dbscan_tidiers.html</loc></url>
 <url><loc>https://michael.hahsler.net/dbscan/reference/dendrogram.html</loc></url>
+<url><loc>https://michael.hahsler.net/dbscan/reference/epsilon_data.html</loc></url>
 <url><loc>https://michael.hahsler.net/dbscan/reference/extractFOSC.html</loc></url>
 <url><loc>https://michael.hahsler.net/dbscan/reference/frNN.html</loc></url>
 <url><loc>https://michael.hahsler.net/dbscan/reference/glosh.html</loc></url>
@@ -33,6 +35,7 @@
 <url><loc>https://michael.hahsler.net/dbscan/reference/kNNdist.html</loc></url>
 <url><loc>https://michael.hahsler.net/dbscan/reference/lof.html</loc></url>
 <url><loc>https://michael.hahsler.net/dbscan/reference/moons.html</loc></url>
+<url><loc>https://michael.hahsler.net/dbscan/reference/mst_dist.html</loc></url>
 <url><loc>https://michael.hahsler.net/dbscan/reference/ncluster.html</loc></url>
 <url><loc>https://michael.hahsler.net/dbscan/reference/optics.html</loc></url>
 <url><loc>https://michael.hahsler.net/dbscan/reference/pointdensity.html</loc></url>

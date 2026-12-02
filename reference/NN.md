@@ -18,7 +18,17 @@ adjacencylist(x, ...)
 sort(x, decreasing = FALSE, ...)
 
 # S3 method for class 'NN'
-plot(x, data, main = NULL, pch = 16, col = NULL, linecol = "gray", ...)
+plot(
+  x,
+  data,
+  main = NULL,
+  pch = 16,
+  col = "black",
+  linecol = "gray",
+  xlab = NULL,
+  ylab = NULL,
+  ...
+)
 ```
 
 ## Arguments
@@ -29,8 +39,8 @@ plot(x, data, main = NULL, pch = 16, col = NULL, linecol = "gray", ...)
 
 - ...:
 
-  further parameters past on to
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html).
+  further parameters are passed on to
+  [`graphics::plot.default()`](https://rdrr.io/r/graphics/plot.default.html).
 
 - decreasing:
 
@@ -50,11 +60,28 @@ plot(x, data, main = NULL, pch = 16, col = NULL, linecol = "gray", ...)
 
 - col:
 
-  color used for the data points (nodes).
+  color used for the data points (nodes). Use `NULL` to make the points
+  invisible.
 
 - linecol:
 
   color used for edges.
+
+- xlab, ylab:
+
+  axis labels. The default is to use the column names of `data` or, if
+  the data is projected, the principal components with the percentage of
+  variance they explain.
+
+## Details
+
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+neighborhood graph in the first two dimensions of `data`. If `data` has
+more than two columns, then the data is first projected onto its first
+two principal components using
+[`stats::prcomp()`](https://rdrr.io/r/stats/prcomp.html) (centered, but
+not scaled, so Euclidean distances are preserved as well as possible)
+and the graph is drawn in the projection.
 
 ## Subclasses
 
@@ -81,7 +108,7 @@ Michael Hahsler
 data(iris)
 x <- iris[, -5]
 
-# finding kNN directly in data (using a kd-tree)
+# finding kNN directly in data (using a k-d tree)
 nn <- kNN(x, k=5)
 nn
 #> k-nearest neighbors for 150 objects (k=5).
@@ -89,7 +116,8 @@ nn
 #> 
 #> Available fields: dist, id, k, sort, metric
 
-# plot the kNN where NN are shown as line conecting points.
+# plot the kNN where NN are shown as line connecting points.
+# Since the data has more than 2 dimensions, a PCA projection is used.
 plot(nn, x)
 
 
@@ -97,7 +125,7 @@ plot(nn, x)
 head(adjacencylist(nn))
 #> [[1]]
 #>  1  2  3  4  5 
-#> 18  5 40 29 28 
+#> 18  5 40 28 29 
 #> 
 #> [[2]]
 #>  1  2  3  4  5 

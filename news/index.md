@@ -1,16 +1,154 @@
 # Changelog
 
-## dbscan 1.2.8 (unpublished)
+## dbscan 1.3.1 (unreleased)
+
+### New features
+
+- Added the dataset `clusterable_data` (2309 2-d points), the example
+  data from the HDBSCAN documentation on soft clustering.
+- Added the dataset `epsilon_data` (118 2-d points with clusters of
+  various densities) from Malzer and Baum (2020). It replaces the data
+  that was typed into the HDBSCAN(e) example of
+  [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md).
 
 ### Changes
 
-- Added RAII model for ANN. ANN searches now release point storage,
-  trees, and search buffers automatically when C++ exceptions or user
-  interrupts unwind a call.
-- Added seeded randomized comparisons of native and distance-matrix
-  search backends and a Linux ASan/LSan/UBSan runner and CI workflow.
-  Native backend tests are skipped on CRAN and enabled explicitly by the
-  sanitizer driver.
+- **HDBSCAN**
+  - [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+    gained the parameter `min_cluster_size` (default: `minPts`) to
+    decouple the minimum cluster size used for stability calculation
+    from
+  - [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for
+    `hdbscan` objects gained the parameter `yscale` to show the y-axis
+    of the condensed tree as `"eps"` (default) or as `"lambda"` (1/eps).
+  - [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for
+    `hdbscan` objects now shows a color bar that maps the colors of the
+    condensed tree to the number of points in a cluster. The default for
+    `gradient` is now the viridis palette.
+  - The `scale` parameter of
+    [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for
+    `hdbscan` objects now defaults to 1 (numeric). The value `"suggest"`
+    is deprecated and is treated as 1.
+
+### Bug fixes
+
+- Fixed integer overflow when indexing long `dist` objects (more than
+  46,340 objects) reported by nicoleannarogowski.
+  [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+  and
+  [`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+  on a `dist` object,
+  [`dbcv()`](https://michael.hahsler.net/dbscan/reference/dbcv.md), and
+  [`GLOSH()`](https://michael.hahsler.net/dbscan/reference/glosh.md)
+  could silently return wrong results or crash with a segmentation fault
+  because the position in the lower-triangle distance vector was
+  computed in 32-bit integers.
+  [`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+  now also checks that the length of the `dist` object matches its size.
+
+## dbscan 1.3.0 (2026-11-15)
+
+CRAN release: 2026-11-17
+
+### Changes
+
+- **ANN:**
+  - Added RAII model for ANN. ANN searches now release point storage,
+    trees, and search buffers automatically when C++ exceptions or user
+    interrupts unwind a call.
+  - Added `search = "bdtree"` (box-decomposition tree) as a nearest
+    neighbor search option for
+    [`kNN()`](https://michael.hahsler.net/dbscan/reference/kNN.md),
+    [`frNN()`](https://michael.hahsler.net/dbscan/reference/frNN.md),
+    [`sNN()`](https://michael.hahsler.net/dbscan/reference/sNN.md) and
+    the functions using them and added the `shrinkRule` parameter
+    (`"none"`, `"simple"`, `"centroid"`, `"suggest"`) to
+    [`kNN()`](https://michael.hahsler.net/dbscan/reference/kNN.md),
+    [`frNN()`](https://michael.hahsler.net/dbscan/reference/frNN.md) and
+    [`sNN()`](https://michael.hahsler.net/dbscan/reference/sNN.md) to
+    control how the box-decomposition tree is built.
+- **HDBSCAN**
+  - New
+    [`mst_dist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+    (single-linkage hierarchy of the minimum spanning tree of a `dist`
+    object as an `hclust` object) and
+    [`mst_mrdist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+    (MST of the mutual reachability graph computed directly from a data
+    matrix and `minPts`).
+  - [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+    with a data matrix now builds the minimum spanning tree with
+    [`mst_mrdist()`](https://michael.hahsler.net/dbscan/reference/mst_dist.md)
+    avoiding creating a full distance matrix.
+  - [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md)
+    gained the argument `cluster_selection_epsilon` (as in
+    [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md))
+    and now also accepts the result of
+    [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+    as `x`.
+  - [`hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.md)
+    now records `minPts` in its `hc` component.
+    [`extractFOSC()`](https://michael.hahsler.net/dbscan/reference/extractFOSC.md)
+    uses it as the default for `minPts`.
+- **OPTICS**
+  - The default `eps = Inf` uses now an unlimited neighborhood and gives
+    the complete reachability structure. This changes the previous
+    behavior where an imperfect heuristic was used to determine a
+    suitable value for `eps`.
+  - optics() now gives a warning if a finite `eps` results in undefined
+    reachability distances.
+  - Ties in the reachability distance are now broken in favor of the
+    point with the lower id (row number), following the current ELKI
+    implementation. The `predecessor` component also is now consistent
+    with ELKI 0.8.0.
+  - extractXi(): The implementation was updated to follow the OPTICS Xi
+    cluster extraction in ELKI 0.8.0 (Schubert and Gertz, 2018).
+- **kNN search**
+  - [`sNN()`](https://michael.hahsler.net/dbscan/reference/sNN.md) now
+    gives an informative error if `k` is missing and `x` is not a kNN
+    object, and the error for `kt > k` now says “at most k”.
+  - [`sort()`](https://rdrr.io/r/base/sort.html) for `frNN` objects:
+    `decreasing = TRUE` now sorts by decreasing distance for objects
+    that were already sorted.
+  - [`sort()`](https://rdrr.io/r/base/sort.html) for `sNN` objects:
+    `decreasing = FALSE` now sorts by increasing number of shared
+    neighbors for objects that were already sorted (ties are broken by
+    increasing id).
+  - [`kNN()`](https://michael.hahsler.net/dbscan/reference/kNN.md):
+    `sort = FALSE` now returns unsorted results (`$sort` is `FALSE`) and
+    `sort = TRUE` breaks ties in distance by id.
+    `sort(x, decreasing = TRUE)` now sorts by decreasing distance for
+    objects that were already sorted.
+- **Plotting**
+  - All plot functions now consistently pass on … to the underlying plot
+    function from graphics.
+  - [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for
+    `reachability` objects gained the arguments `hide_first` (do not
+    draw the undefined first reachability distance) and `type`.
+    [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for
+    `optics` objects gained the argument `col` and no longer has the
+    unused arguments `cluster` and `predecessor`.
+  - [`plot()`](https://rdrr.io/r/graphics/plot.default.html) for `kNN`,
+    `frNN` and `sNN` objects now projects data with more than two
+    columns onto the first two principal components (using
+    [`prcomp()`](https://rdrr.io/r/stats/prcomp.html)) instead of
+    showing only the first two columns. Axis labels can be set with
+    `xlab` and `ylab`.
+  - [`kNNdistplot()`](https://michael.hahsler.net/dbscan/reference/kNNdist.md)
+    gained the arguments `type`, `xlab`, `ylab`, and `kNNdist_param` (a
+    list passing additional arguments, e.g., k-d tree parameters, on to
+    [`kNNdist()`](https://michael.hahsler.net/dbscan/reference/kNNdist.md)).
+    `...` now passes graphical parameters on to
+    [`plot.default()`](https://rdrr.io/r/graphics/plot.default.html) (or
+    [`matplot()`](https://rdrr.io/r/graphics/matplot.html) for several
+    values of `k`) instead of to
+    [`kNN()`](https://michael.hahsler.net/dbscan/reference/kNN.md).
+  - [`hullplot()`](https://michael.hahsler.net/dbscan/reference/hullplot.md)
+    and
+    [`clplot()`](https://michael.hahsler.net/dbscan/reference/hullplot.md)
+    label the axes with the principal components (and the variance they
+    explain) when the data is projected. Axis labels can be set with
+    `xlab` and `ylab`.
+- **Sanitizer:** Added sanitizer runs (skipped on CRAN).
 
 ### Bugfixes
 
@@ -232,10 +370,10 @@ CRAN release: 2021-02-26
 
 - Improved speed of LOF for large ks (following suggestions by
   eduardokapp).
-- kNN: results is now not sorted again for kd-tree queries which is much
-  faster (by a factor of 10).
+- kNN: results is now not sorted again for k-d tree queries which is
+  much faster (by a factor of 10).
 - ANN library: annclose() is now only called once when the package is
-  unloaded. This is in preparation to support persistent kd-trees using
+  unloaded. This is in preparation to support persistent k-d trees using
   external pointers.
 - hdbscan lost parameter xdist.
 
